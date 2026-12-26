@@ -22,7 +22,8 @@ import net.dv8tion.jda.api.events.interaction.ModalInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import net.dv8tion.jda.api.exceptions.ContextException;
-import net.dv8tion.jda.api.exceptions.ErrorResponseException;
+import net.dv8tion.jda.api.exceptions.ErrorHandler;
+import net.dv8tion.jda.api.requests.ErrorResponse;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.CommandData;
 import net.dv8tion.jda.api.interactions.commands.build.Commands;
@@ -38,6 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 public class DiscordBot {
@@ -136,21 +138,13 @@ public class DiscordBot {
                         .addActionRow(getOptionsList())
                         .addActionRow(componentList1)
                         .addActionRow(componentList2)
-                        .queue(message -> {
-                            try {
-                                message.delete().queueAfter(Config.getInstance().getUpdateTime(), TimeUnit.SECONDS);
-                            } catch (ErrorResponseException ignored) { }
-                        });
+                        .queue(this::expire);
             } else {
                 textChannel.sendMessageEmbeds(getEmbedded())
                         .addFiles(FileUpload.fromData(ImagesManager.getBytesOfImage(MainImage.getImage()), "image.png"))
                         .addActionRow(componentList1)
                         .addActionRow(componentList2)
-                        .queue(message -> {
-                            try {
-                                message.delete().queueAfter(Config.getInstance().getUpdateTime(), TimeUnit.SECONDS);
-                            } catch (ErrorResponseException ignored) { }
-                        });
+                        .queue(this::expire);
             }
         });
     }
@@ -214,6 +208,11 @@ public class DiscordBot {
         return builder.build();
     }
 
+    private void expire(net.dv8tion.jda.api.entities.Message message) {
+        message.delete().queueAfter(Config.getInstance().getUpdateTime(), TimeUnit.SECONDS, null,
+                new ErrorHandler().ignore(ErrorResponse.UNKNOWN_MESSAGE));
+    }
+
     public void removeAllMessages() {
 
         if (!Config.getInstance().getDiscordMenuEnabled()) return;
@@ -227,10 +226,9 @@ public class DiscordBot {
                 }
 
                 textChannel.getHistory().retrievePast(10).queue(messages -> {
-                    if (!messages.isEmpty()) {
-                        textChannel.purgeMessages(messages);
-                        removeAllMessages();
-                    }
+                    if (messages.isEmpty()) return;
+                    CompletableFuture.allOf(textChannel.purgeMessages(messages).toArray(CompletableFuture[]::new))
+                            .thenRun(this::removeAllMessages);
                 });
             });
         } catch (InterruptedException e) {
