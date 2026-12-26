@@ -179,7 +179,7 @@ public class InventoryListener implements Listener {
                     return;
                 }
 
-                new AnvilGUI.Builder()
+                TextInputs.open(player, new AnvilGUI.Builder()
                         .onClick((anvilSlot, stateSnapshot) -> {
 
                             Pattern pattern = Pattern.compile("[-+]?[0-9]*\\.?[0-9]+");
@@ -214,8 +214,7 @@ public class InventoryListener implements Listener {
                         })
                         .text(Lang.get().message(Message.ANVIL_ALERT_TEXT))
                         .title(Lang.get().message(Message.ANVIL_ALERT_TITLE).replace("[ALIAS]", item.getName()))
-                        .plugin(ArtemisMarket.getInstance())
-                        .open(player);
+                        .plugin(ArtemisMarket.getInstance()));
 
                 return;
             }
@@ -338,7 +337,7 @@ public class InventoryListener implements Listener {
 
             if (config.getSetLimitOrderMenuPriceSlot() == slot) {
 
-                new AnvilGUI.Builder()
+                TextInputs.open(player, new AnvilGUI.Builder()
                         .onClick((anvilSlot, stateSnapshot) -> {
 
                             Pattern pattern = Pattern.compile("[-+]?[0-9]*\\.?[0-9]+");
@@ -366,14 +365,13 @@ public class InventoryListener implements Listener {
                         })
                         .text(Lang.get().message(Message.ANVIL_LIMIT_PRICE_TEXT))
                         .title(Lang.get().message(Message.ANVIL_LIMIT_PRICE_TITLE).replace("[NAME]", item.getName()))
-                        .plugin(ArtemisMarket.getInstance())
-                        .open(player);
+                        .plugin(ArtemisMarket.getInstance()));
                 return;
             }
 
             if (config.getSetLimitOrderMenuQuantitySlot() == slot) {
 
-                new AnvilGUI.Builder()
+                TextInputs.open(player, new AnvilGUI.Builder()
                         .onClick((anvilSlot, stateSnapshot) -> {
 
                             Pattern pattern = Pattern.compile("[-+]?\\d+");
@@ -402,8 +400,7 @@ public class InventoryListener implements Listener {
                         })
                         .text(Lang.get().message(Message.ANVIL_LIMIT_QUANTITY_TEXT))
                         .title(Lang.get().message(Message.ANVIL_LIMIT_QUANTITY_TITLE).replace("[NAME]", item.getName()))
-                        .plugin(ArtemisMarket.getInstance())
-                        .open(player);
+                        .plugin(ArtemisMarket.getInstance()));
                 return;
             }
 
@@ -698,7 +695,7 @@ public class InventoryListener implements Listener {
 
                 if (config.getDebtRepayEnabled() && config.getDebtRepaySlot() == slot) {
 
-                    new AnvilGUI.Builder()
+                    TextInputs.open(player, new AnvilGUI.Builder()
                             .onClick((anvilSlot, stateSnapshot) -> {
 
                                 Pattern pattern = Pattern.compile("[-+]?[0-9]*\\.?[0-9]+");
@@ -731,8 +728,7 @@ public class InventoryListener implements Listener {
                             })
                             .text(Lang.get().message(Message.PORTFOLIO_DEBT_ANVIL_REPAY))
                             .title(Lang.get().message(Message.PORTFOLIO_DEBT_ANVIL_REPAY_TITLE))
-                            .plugin(ArtemisMarket.getInstance())
-                            .open(player);
+                            .plugin(ArtemisMarket.getInstance()));
                     return;
                 }
 
@@ -767,7 +763,7 @@ public class InventoryListener implements Listener {
 
                 if (config.getDebtCustomEnabled() && config.getDebtCustomSlot() == slot) {
 
-                    new AnvilGUI.Builder()
+                    TextInputs.open(player, new AnvilGUI.Builder()
                             .onClick((anvilSlot, stateSnapshot) -> {
 
                                 Pattern pattern = Pattern.compile("[-+]?[0-9]*\\.?[0-9]+");
@@ -802,8 +798,7 @@ public class InventoryListener implements Listener {
                             })
                             .text(Lang.get().message(Message.PORTFOLIO_DEBT_ANVIL_CUSTOM))
                             .title(Lang.get().message(Message.PORTFOLIO_DEBT_ANVIL_CUSTOM_TITLE))
-                            .plugin(ArtemisMarket.getInstance())
-                            .open(player);
+                            .plugin(ArtemisMarket.getInstance()));
                     return;
                 }
 

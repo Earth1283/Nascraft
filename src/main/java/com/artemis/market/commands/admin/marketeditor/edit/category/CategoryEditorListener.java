@@ -2,6 +2,7 @@ package com.artemis.market.commands.admin.marketeditor.edit.category;
 
 import com.artemis.market.ArtemisMarket;
 import com.artemis.market.commands.admin.marketeditor.overview.MarketEditor;
+import com.artemis.market.inventorygui.TextInputs;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -60,7 +61,7 @@ public class CategoryEditorListener implements Listener {
                 return;
 
             case 13:
-                new AnvilGUI.Builder()
+                TextInputs.open(player, new AnvilGUI.Builder()
                         .onClick((slot, stateSnapshot) -> {
 
                             String categoryName = stateSnapshot.getText();
@@ -77,8 +78,7 @@ public class CategoryEditorListener implements Listener {
                         .preventClose()
                         .text("Display name...")
                         .title("Category name")
-                        .plugin(ArtemisMarket.getInstance())
-                        .open(player);
+                        .plugin(ArtemisMarket.getInstance()));
 
                 return;
 

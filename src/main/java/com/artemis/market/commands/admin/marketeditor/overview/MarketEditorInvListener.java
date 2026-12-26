@@ -8,6 +8,7 @@ import com.artemis.market.config.Config;
 import com.artemis.market.market.MarketManager;
 import com.artemis.market.market.resources.Category;
 import com.artemis.market.market.unit.Item;
+import com.artemis.market.inventorygui.TextInputs;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -66,7 +67,7 @@ public class MarketEditorInvListener implements Listener {
 
             case 46:
 
-                new AnvilGUI.Builder()
+                TextInputs.open(player, new AnvilGUI.Builder()
                         .onClick((slot, stateSnapshot) -> {
 
                             String identifier = stateSnapshot.getText();
@@ -98,8 +99,7 @@ public class MarketEditorInvListener implements Listener {
                         .preventClose()
                         .text("Identifier...")
                         .title("New category")
-                        .plugin(ArtemisMarket.getInstance())
-                        .open(player);
+                        .plugin(ArtemisMarket.getInstance()));
                 return;
 
             case 7:

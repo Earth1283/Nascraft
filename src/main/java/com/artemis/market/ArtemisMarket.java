@@ -34,6 +34,7 @@ import com.artemis.market.discord.DiscordBot;
 import com.artemis.market.commands.discord.LinkCommand;
 import com.artemis.market.discord.linking.LinkingMethod;
 import com.artemis.market.inventorygui.InventoryListener;
+import com.artemis.market.inventorygui.TextInputs;
 import com.artemis.market.managers.EventsManager;
 import com.artemis.market.placeholderapi.PAPIExpansion;
 import com.artemis.market.scheduler.FoliaScheduler;
@@ -207,6 +208,7 @@ public class ArtemisMarket extends JavaPlugin {
         }
 
         Bukkit.getPluginManager().registerEvents(new EventsManager(), this);
+        Bukkit.getPluginManager().registerEvents(new TextInputs(this), this);
         ItemChartReduced.load();
 
         long purgeTicks = 20L * 60L * 60L * 6L;
