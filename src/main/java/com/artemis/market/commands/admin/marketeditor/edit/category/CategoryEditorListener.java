@@ -75,10 +75,9 @@ public class CategoryEditorListener implements Listener {
                             );
 
                         })
-                        .preventClose()
                         .text("Display name...")
                         .title("Category name")
-                        .plugin(ArtemisMarket.getInstance()));
+                        .plugin(ArtemisMarket.getInstance()), categoryEditor::open);
 
                 return;
 

@@ -103,10 +103,9 @@ public class PropertiesEditorInvListener implements Listener {
                             );
 
                         })
-                        .preventClose()
                         .text("Identifier...")
                         .title("New category")
-                        .plugin(ArtemisMarket.getInstance()));
+                        .plugin(ArtemisMarket.getInstance()), marketEditor::open);
                 return;
 
             case 7:

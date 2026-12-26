@@ -98,10 +98,9 @@ public class EditItemMenuListener implements Listener {
                                     AnvilGUI.ResponseAction.run(() -> EditorManager.getInstance().getEditItemMenuFromPlayer(stateSnapshot.getPlayer()).open())
                                     );
                         })
-                        .preventClose()
                         .text("Item Alias...")
                         .title("Item Alias")
-                        .plugin(ArtemisMarket.getInstance()));
+                        .plugin(ArtemisMarket.getInstance()), EditorManager.getInstance().getEditItemMenuFromPlayer(player)::open);
                 break;
 
             case 6:
@@ -185,10 +184,9 @@ public class EditItemMenuListener implements Listener {
                             }
 
                         })
-                        .preventClose()
                         .text("Category...")
                         .title("Category")
-                        .plugin(ArtemisMarket.getInstance()));
+                        .plugin(ArtemisMarket.getInstance()), EditorManager.getInstance().getEditItemMenuFromPlayer(player)::open);
                 break;
         }
     }
@@ -237,10 +235,9 @@ public class EditItemMenuListener implements Listener {
                         return Arrays.asList(AnvilGUI.ResponseAction.replaceInputText("Not a valid format!"));
                     }
                 })
-                .preventClose()
                 .text(text)
                 .title(title)
-                .plugin(ArtemisMarket.getInstance()));
+                .plugin(ArtemisMarket.getInstance()), EditorManager.getInstance().getEditItemMenuFromPlayer(player)::open);
 
     }
 

@@ -1,5 +1,6 @@
 package com.artemis.market.inventorygui;
 
+import com.artemis.market.scheduler.FoliaScheduler;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -16,7 +17,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class TextInputs implements Listener {
 
-    private static final Map<HumanEntity, Inventory> OPEN = new ConcurrentHashMap<>();
+    private record Input(Inventory inventory, Runnable onCancel) {}
+
+    private static final Map<HumanEntity, Input> OPEN = new ConcurrentHashMap<>();
 
     private final Plugin plugin;
 
@@ -25,17 +28,29 @@ public final class TextInputs implements Listener {
     }
 
     public static void open(Player player, AnvilGUI.Builder input) {
-        CursorReturn.toPlayer(player);
-        track(player, input.open(player).getInventory());
+        open(player, input, () -> {});
     }
 
-    static void track(Player player, Inventory input) {
-        OPEN.put(player, input);
+    public static void open(Player player, AnvilGUI.Builder input, Runnable onCancel) {
+        CursorReturn.toPlayer(player);
+        track(player, input.open(player).getInventory(), onCancel);
+    }
+
+    static void track(Player player, Inventory inventory, Runnable onCancel) {
+        OPEN.put(player, new Input(inventory, onCancel));
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onClose(InventoryCloseEvent event) {
-        if (OPEN.remove(event.getPlayer(), event.getInventory())) CursorReturn.toPlayer(event.getPlayer());
+        HumanEntity player = event.getPlayer();
+        Input input = OPEN.get(player);
+        if (input == null || !event.getInventory().equals(input.inventory())) return;
+        OPEN.remove(player);
+        CursorReturn.toPlayer(player);
+        if (event.getReason() != InventoryCloseEvent.Reason.PLAYER) return;
+        FoliaScheduler.runAtEntityLater(plugin, player, () -> {
+            if (player.isValid()) input.onCancel().run();
+        }, 1L);
     }
 
     @EventHandler
