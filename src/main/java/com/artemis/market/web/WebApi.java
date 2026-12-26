@@ -96,7 +96,7 @@ public final class WebApi {
             j.name("pages").obj()
                 .f("market", s.pageMarket).f("economy", s.pageEconomy && EconomyEngine.active())
                 .f("analytics", s.pageAnalytics).f("leaderboard", s.pageLeaderboard)
-                .f("nations", ArtemisNationsHook.isAvailable())
+                .f("nations", ArtemisNationsHook.itemTreasuriesAvailable())
                 .f("tradesFeed", s.tradesFeed).end();
             j.f("trading", s.tradingEnabled).f("maxTradeAmount", s.maxTradeAmount)
              .f("loginCommand", "/" + s.loginCommand)
@@ -761,7 +761,7 @@ public final class WebApi {
     }
 
     public Payload nations() {
-        if (!ArtemisNationsHook.isAvailable()) return null;
+        if (!ArtemisNationsHook.itemTreasuriesAvailable()) return null;
         return cache.get("nations", shortTtl(), () -> {
             List<ArtemisNationsHook.NationTreasuryData> raw;
             try {
