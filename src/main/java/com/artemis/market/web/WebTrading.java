@@ -1,8 +1,10 @@
 package com.artemis.market.web;
 
 import com.artemis.market.ArtemisMarket;
+import com.artemis.market.api.events.Action;
 import com.artemis.market.api.events.BuyItemEvent;
 import com.artemis.market.api.events.SellItemEvent;
+import com.artemis.market.api.events.TransactionOutcomeEvent;
 import com.artemis.market.managers.ArtemisEconomyHook;
 import com.artemis.market.managers.DebtManager;
 import com.artemis.market.managers.MarketTxContext;
@@ -28,7 +30,27 @@ public final class WebTrading {
     public static Result execute(ArtemisMarket plugin, WebSettings s, UUID uuid, String itemId, boolean buy, int amount) throws Exception {
         if (!s.tradingEnabled) return Result.fail("trading_disabled");
         if (amount <= 0 || amount > s.maxTradeAmount) return Result.fail("bad_amount");
-        return WebApi.onMain(plugin, () -> run(s, uuid, itemId, buy, amount));
+        return WebApi.onMain(plugin, () -> {
+            Result result = run(s, uuid, itemId, buy, amount);
+            Bukkit.getPluginManager().callEvent(new TransactionOutcomeEvent(uuid, itemId,
+                    buy ? Action.BUY : Action.SELL, amount, outcome(result), result.worth()));
+            return result;
+        });
+    }
+
+    static TransactionOutcomeEvent.Result outcome(Result result) {
+        if (result.ok()) return TransactionOutcomeEvent.Result.COMPLETED;
+        return switch (result.error()) {
+            case "cancelled" -> TransactionOutcomeEvent.Result.CANCELLED;
+            case "top_limit", "bottom_limit" -> TransactionOutcomeEvent.Result.STOCK_LIMIT;
+            case "insufficient_funds" -> TransactionOutcomeEvent.Result.FUNDS;
+            case "portfolio_full", "not_enough_items" -> TransactionOutcomeEvent.Result.INVENTORY;
+            case "market_closed" -> TransactionOutcomeEvent.Result.CLOSED;
+            case "debt_locked" -> TransactionOutcomeEvent.Result.DEBT_LOCKED;
+            case "must_be_online" -> TransactionOutcomeEvent.Result.OFFLINE;
+            case "unknown_item" -> TransactionOutcomeEvent.Result.UNKNOWN_ITEM;
+            default -> TransactionOutcomeEvent.Result.PAYMENT_FAILED;
+        };
     }
 
     private static Result run(WebSettings s, UUID uuid, String itemId, boolean buy, int amount) {
@@ -61,7 +83,7 @@ public final class WebTrading {
                     MarketTxContext.trade("market-web-buy", item.getIdentifier(), amount))) {
                 return Result.fail("transaction_failed");
             }
-            item.applyExternalTrade(amount, true, worth, uuid, limitReached);
+            item.applyExternalTrade(amount, true, worth, uuid, limitReached, true);
             portfolio.addItem(item, amount);
         } else {
             if (!portfolio.hasItem(item, amount)) return Result.fail("not_enough_items");
@@ -77,7 +99,7 @@ public final class WebTrading {
                     MarketTxContext.trade("market-web-sell", item.getIdentifier(), amount))) {
                 return Result.fail("transaction_failed");
             }
-            item.applyExternalTrade(amount, false, worth, uuid, limitReached);
+            item.applyExternalTrade(amount, false, worth, uuid, limitReached, true);
             portfolio.removeItem(item, amount);
         }
 

@@ -18,6 +18,8 @@ public class TransactionCompletedEvent extends Event {
     private final double price;
     private final double tax;
     private final Action action;
+    private final boolean settled;
+    public boolean isSettled() { return settled; }
 
     public TransactionCompletedEvent(Player player, Item item, float amount, Action action, double price) {
         this(player != null ? player.getUniqueId() : null, player, item, amount, action, price, 0.0);
@@ -28,6 +30,12 @@ public class TransactionCompletedEvent extends Event {
     }
 
     public TransactionCompletedEvent(UUID playerUuid, Player player, Item item, float amount, Action action, double price, double tax) {
+        this(playerUuid, player, item, amount, action, price, tax, false);
+    }
+
+    public TransactionCompletedEvent(UUID playerUuid, Player player, Item item, float amount, Action action, double price,
+                                     double tax, boolean settled) {
+        this.settled = settled;
         this.playerUuid = playerUuid != null ? playerUuid : (player != null ? player.getUniqueId() : null);
         this.player = player;
         this.item = item;

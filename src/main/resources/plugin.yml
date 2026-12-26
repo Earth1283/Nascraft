@@ -3,7 +3,7 @@ version: '${version}'
 main: com.artemis.market.ArtemisMarket
 api-version: '1.21'
 folia-supported: true
-softdepend: [ ArtemisEconomy, ArtemisNations, Vault, PlaceholderAPI, AdvancedGUI, DiscordSRV ]
+softdepend: [ ArtemisEconomy, ArtemisTowny, ArtemisNations, Vault, PlaceholderAPI, AdvancedGUI, DiscordSRV ]
 authors: [ Earth1283, bounser ]
 description: Dynamic supply-and-demand market for Artemis SMP
 

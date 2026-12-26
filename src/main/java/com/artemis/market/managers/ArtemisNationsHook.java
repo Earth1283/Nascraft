@@ -3,6 +3,7 @@ package com.artemis.market.managers;
 import com.artemis.market.economy.EconomyEngine;
 import com.artemis.market.economy.Shock;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Server;
 import org.bukkit.block.Block;
@@ -66,6 +67,17 @@ public final class ArtemisNationsHook {
 
     private static volatile ArtemisNationsHook instance;
 
+    private record TownyLink(Plugin plugin, Method foreign, Method id, Method name, Method color, Method level) {
+        TownyLink(Plugin plugin) throws ReflectiveOperationException {
+            this(plugin, plugin.getClass().getMethod("foreignTerritory", UUID.class, Location.class),
+                    plugin.getClass().getMethod("playerNationId", UUID.class),
+                    plugin.getClass().getMethod("playerNationName", UUID.class),
+                    plugin.getClass().getMethod("playerNationColor", UUID.class),
+                    plugin.getClass().getMethod("playerNationLevel", UUID.class));
+        }
+    }
+
+    private final TownyLink towny;
     private final ClassLoader classLoader;
     private final Object claimsManager;
     private final Method ownerAtBlockMethod;
@@ -88,8 +100,19 @@ public final class ArtemisNationsHook {
     private final Method snapUnderRaidMethod;
     private final Method snapItemsMethod;
 
+    private ArtemisNationsHook(Plugin plugin) throws ReflectiveOperationException {
+        this.towny = new TownyLink(plugin);
+        this.classLoader = null;
+        this.claimsManager = this.nationManager = this.treasuryManager = null;
+        this.ownerAtBlockMethod = this.nationOfUuidMethod = this.nationIdMethod = this.nationNameMethod =
+                this.nationColorMethod = this.nationLevelMethod = this.nationIsMemberMethod = this.allTreasuriesMethod =
+                this.snapNationIdMethod = this.snapNationNameMethod = this.snapColorMethod = this.snapLevelMethod =
+                this.snapMembersMethod = this.snapClaimsMethod = this.snapUnderRaidMethod = this.snapItemsMethod = null;
+    }
+
     private ArtemisNationsHook(Object plugin, ClassLoader cl) throws ReflectiveOperationException {
         Objects.requireNonNull(plugin, "nationsPlugin");
+        this.towny = null;
         this.classLoader = cl;
 
         Class<?> pluginCls = plugin.getClass();
@@ -125,6 +148,17 @@ public final class ArtemisNationsHook {
             instance = null;
             return false;
         }
+        Plugin extension = server.getPluginManager().getPlugin("ArtemisTowny");
+        if (extension != null && extension.isEnabled()) {
+            try {
+                instance = new ArtemisNationsHook(extension);
+                return true;
+            } catch (ReflectiveOperationException e) {
+                instance = null;
+                extension.getLogger().log(java.util.logging.Level.SEVERE, "Market territory integration failed", e);
+                return false;
+            }
+        }
         Plugin plugin = server.getPluginManager().getPlugin("ArtemisNations");
         if (plugin == null || !plugin.isEnabled()) {
             instance = null;
@@ -156,12 +190,24 @@ public final class ArtemisNationsHook {
         return instance != null;
     }
 
+    public static boolean itemTreasuriesAvailable() {
+        ArtemisNationsHook current = instance;
+        return current != null && current.towny == null;
+    }
+
     public static void reset() {
         instance = null;
     }
 
     public boolean isForeignTerritory(Player player, Block block) {
         if (player == null || block == null) return false;
+        if (towny != null) {
+            try {
+                return Boolean.TRUE.equals(towny.foreign().invoke(towny.plugin(), player.getUniqueId(), block.getLocation()));
+            } catch (ReflectiveOperationException e) {
+                return true;
+            }
+        }
         try {
             Object owner = ownerAtBlockMethod.invoke(claimsManager, block);
             if (owner == null) return false;
@@ -173,6 +219,17 @@ public final class ArtemisNationsHook {
 
     public NationBadge nationOf(UUID playerUuid) {
         if (playerUuid == null) return null;
+        if (towny != null) {
+            try {
+                UUID id = (UUID) towny.id().invoke(towny.plugin(), playerUuid);
+                if (id == null) return null;
+                return new NationBadge(id, (String) towny.name().invoke(towny.plugin(), playerUuid),
+                        (String) towny.color().invoke(towny.plugin(), playerUuid),
+                        (Integer) towny.level().invoke(towny.plugin(), playerUuid));
+            } catch (ReflectiveOperationException e) {
+                return null;
+            }
+        }
         try {
             Object nation = nationOfUuidMethod.invoke(nationManager, playerUuid);
             if (nation == null) return null;
@@ -188,6 +245,7 @@ public final class ArtemisNationsHook {
 
     @SuppressWarnings("unchecked")
     public List<NationTreasuryData> allTreasuries() {
+        if (towny != null) return List.of();
         try {
             List<?> raw = (List<?>) allTreasuriesMethod.invoke(treasuryManager);
             if (raw == null || raw.isEmpty()) return List.of();
@@ -211,7 +269,7 @@ public final class ArtemisNationsHook {
     }
 
     public void registerRaidShockListener(Plugin marketPlugin) {
-        if (marketPlugin == null) return;
+        if (marketPlugin == null || towny != null) return;
         try {
             Class<? extends Event> eventClass = Class.forName(BREACH_EVENT_CLASS, false, classLoader).asSubclass(Event.class);
             Listener marker = new Listener() {};
