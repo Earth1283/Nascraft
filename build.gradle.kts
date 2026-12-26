@@ -29,12 +29,13 @@ repositories {
     maven("https://jitpack.io")
     maven("https://repo.xenondevs.xyz/releases")
     maven("https://repo.codemc.io/repository/maven-public/")
+    maven("https://mvn.wesjd.net/") { content { includeGroup("net.wesjd") } }
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.3-R0.1-SNAPSHOT")
 
-    implementation("xyz.xenondevs.invui:invui:1.43@pom") { isTransitive = true }
+    implementation("xyz.xenondevs.invui:invui:1.49@pom") { isTransitive = true }
 
     compileOnly("jfree:jfreechart:1.0.13")
 
@@ -49,7 +50,7 @@ dependencies {
     compileOnly("net.dv8tion:JDA:5.0.0-beta.18")
     compileOnly("net.kyori:adventure-text-minimessage:4.17.0")
     implementation("org.bstats:bstats-bukkit:3.0.2")
-    implementation("net.wesjd:anvilgui:1.10.4-SNAPSHOT")
+    implementation("net.wesjd:anvilgui:1.10.13-20261012.033955-1")
     compileOnly("redis.clients:jedis:5.1.2")
     implementation("org.mindrot:jbcrypt:0.4")
     implementation("de.tr7zw:item-nbt-api:2.13.1")
