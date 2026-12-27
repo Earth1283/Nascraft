@@ -6,6 +6,7 @@ import com.artemis.market.chart.price.ItemChartReduced;
 import com.artemis.market.config.lang.Lang;
 import com.artemis.market.config.lang.Message;
 import com.artemis.market.inventorygui.BuySellMenu;
+import com.artemis.market.inventorygui.CursorReturn;
 import com.artemis.market.inventorygui.MarketMenuManager;
 import com.artemis.market.inventorygui.MenuPage;
 import com.artemis.market.market.unit.Item;
@@ -57,7 +58,7 @@ public class InfoMenu implements MenuPage {
                 .setGui(gui)
                 .build();
 
-        window.setCloseHandlers(Arrays.asList(new Runnable() {
+        window.setCloseHandlers(Arrays.asList(() -> CursorReturn.toPlayer(player), new Runnable() {
             @Override
             public void run() {
                 MarketMenuManager.getInstance().setMenuOfPlayer(player, new BuySellMenu(player, item));

@@ -5,6 +5,7 @@ import com.artemis.market.chart.portfolio.PortfolioCompositionChart;
 import com.artemis.market.chart.portfolio.PortfolioEvolutionChart;
 import com.artemis.market.config.lang.Lang;
 import com.artemis.market.config.lang.Message;
+import com.artemis.market.inventorygui.CursorReturn;
 import com.artemis.market.inventorygui.MenuPage;
 import com.artemis.market.portfolio.Portfolio;
 import com.artemis.market.scheduler.FoliaScheduler;
@@ -59,7 +60,7 @@ public class InfoPortfolio implements MenuPage {
                 .setGui(gui)
                 .build();
 
-        window.setCloseHandlers(Arrays.asList(new Runnable() {
+        window.setCloseHandlers(Arrays.asList(() -> CursorReturn.toPlayer(player), new Runnable() {
             @Override
             public void run() {
                 Component title = MiniMessage.miniMessage().deserialize(Lang.get().message(Message.PORTFOLIO_TITLE));

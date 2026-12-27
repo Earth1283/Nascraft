@@ -24,6 +24,14 @@ Based on [Nascraft](https://github.com/Earth1283/Nascraft) by bounser.
 | `/sellall` | `/asellall` | `artemismarket.sellall` | Sell all matching items |
 | `/sellmenu` | `/sell` | `artemismarket.sellmenu` | Open the sell inventory menu |
 
+## Menu windows
+
+- **Library versions:** Minecraft 1.21.11 needs InvUI 1.49 and an AnvilGUI 1.10.13 snapshot, because no AnvilGUI release supports it yet. The snapshot is pinned so that a build never picks up another one.
+- **Text inputs** open with `TextInputs.open(player, new AnvilGUI.Builder()...)`, never with the builder's own `open`. AnvilGUI deletes the item on the player's cursor when its window closes; `TextInputs` hands it back first. When the plugin stops, it closes the open inputs while listeners still run, because the server only disconnects players later.
+- **Cancelling:** a text input closes on Esc; pass a third argument to return to the previous menu. Don't use AnvilGUI's `preventClose()`: it reopens the input in a new inventory that `TextInputs` doesn't know.
+- **InvUI windows** need `CursorReturn.toPlayer(player)` as their first close handler.
+- **Only our own windows:** `TextInputs` compares the closing inventory with the one it opened. Reacting to every closing window would let players take items out of other plugins' menus.
+
 ## Build
 
 From `artemis-market/`, run with JDK 21:

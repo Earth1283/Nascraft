@@ -6,6 +6,7 @@ import com.artemis.market.managers.currencies.CurrenciesManager;
 import com.artemis.market.managers.currencies.Currency;
 import com.artemis.market.market.MarketManager;
 import com.artemis.market.market.resources.Category;
+import com.artemis.market.inventorygui.TextInputs;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -88,7 +89,7 @@ public class EditItemMenuListener implements Listener {
                 break;
 
             case 5:
-                new AnvilGUI.Builder()
+                TextInputs.open(player, new AnvilGUI.Builder()
                         .onClick((slot, stateSnapshot) -> {
                             EditorManager.getInstance().getEditItemMenuFromPlayer(player).setAlias(stateSnapshot.getText());
                             stateSnapshot.getPlayer().sendMessage(ChatColor.LIGHT_PURPLE + "Alias set correctly!");
@@ -97,11 +98,9 @@ public class EditItemMenuListener implements Listener {
                                     AnvilGUI.ResponseAction.run(() -> EditorManager.getInstance().getEditItemMenuFromPlayer(stateSnapshot.getPlayer()).open())
                                     );
                         })
-                        .preventClose()
                         .text("Item Alias...")
                         .title("Item Alias")
-                        .plugin(ArtemisMarket.getInstance())
-                        .open(player);
+                        .plugin(ArtemisMarket.getInstance()), EditorManager.getInstance().getEditItemMenuFromPlayer(player)::open);
                 break;
 
             case 6:
@@ -160,7 +159,7 @@ public class EditItemMenuListener implements Listener {
 
             case 15:
 
-                new AnvilGUI.Builder()
+                TextInputs.open(player, new AnvilGUI.Builder()
                         .onClick((slot, stateSnapshot) -> {
 
                             String categoryReference = stateSnapshot.getText();
@@ -185,18 +184,16 @@ public class EditItemMenuListener implements Listener {
                             }
 
                         })
-                        .preventClose()
                         .text("Category...")
                         .title("Category")
-                        .plugin(ArtemisMarket.getInstance())
-                        .open(player);
+                        .plugin(ArtemisMarket.getInstance()), EditorManager.getInstance().getEditItemMenuFromPlayer(player)::open);
                 break;
         }
     }
 
     public void openAnvil(Player player, String setupedCorrectly, String text, String title, String type) {
 
-        new AnvilGUI.Builder()
+        TextInputs.open(player, new AnvilGUI.Builder()
                 .onClick((slot, stateSnapshot) -> {
                     if(slot != AnvilGUI.Slot.OUTPUT) {
                         return Collections.emptyList();
@@ -238,11 +235,9 @@ public class EditItemMenuListener implements Listener {
                         return Arrays.asList(AnvilGUI.ResponseAction.replaceInputText("Not a valid format!"));
                     }
                 })
-                .preventClose()
                 .text(text)
                 .title(title)
-                .plugin(ArtemisMarket.getInstance())
-                .open(player);
+                .plugin(ArtemisMarket.getInstance()), EditorManager.getInstance().getEditItemMenuFromPlayer(player)::open);
 
     }
 
